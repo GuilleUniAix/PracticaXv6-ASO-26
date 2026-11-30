@@ -2,7 +2,9 @@ UPROGS=\
 	cat\
 	date\
 	dup2\
+	dup2test\
 	echo\
+	exitwait\
 	forktest\
 	grep\
 	init\
