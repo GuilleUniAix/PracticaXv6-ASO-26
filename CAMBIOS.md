@@ -1,3 +1,6 @@
 # Registro de cambios — Práctica xv6 (ASO)
 
 - **2026-12-13 10:50** — **Ejercicio 1 (`dup2`)**: Adaptado `case REDIR:` en `xv6-trabajo/user/sh.c` para abrir el fichero antes de cerrar `rcmd->fd` y redirigirlo usando `dup2(fd, rcmd->fd)` + `close(fd)` (comprobando errores de `open` y `dup2`).
+- **2026-12-13 11:59** — **Ejercicio 2 (`exit`/`wait`)**: Cambiada la declaración de `exit` a `void exit(int)` en `xv6-trabajo/user/user.h`, inicializado `int n = 0` en `xv6-trabajo/user/sh.c` y actualizadas las 6 llamadas `exit()` a `exit(0)` en `xv6-trabajo/user/tprio.c`.
+- **2026-12-13 12:06** — **Ejercicios 1 y 2**: Restaurado `__attribute__((noreturn))` en `exit` (`xv6-trabajo/user/user.h`), aplicado `(status & 0xff) << 8` en `sys_exit` (`xv6-trabajo/sysproc.c`), movido `fileclose(fnew)` en `sys_dup2` (`xv6-trabajo/sysfile.c`) y movida la escritura de `*status` tras `release(&ptable.lock)` en `wait` (`xv6-trabajo/proc.c`).
+- **2026-12-13 12:07** — **Correcciones Ej. 1 y 2 / formato**: Creado `.clang-format` con `SortIncludes: Never`, restaurado el orden original de `#include` en `proc.c`, `sysproc.c`, `sysfile.c` y `user/sh.c`; corregida la lectura de `p->exitStatus` antes de `release(&ptable.lock)` en `wait()` (`proc.c`) y el orden de `filedup(fold)` antes de `fileclose(fnew)` en `sys_dup2()` (`sysfile.c`).
