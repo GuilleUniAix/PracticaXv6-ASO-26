@@ -1648,7 +1648,8 @@ void
 fsfull()
 {
   int nfiles;
-  int fsblocks = 0;
+  int fsblocks = 1;
+  fsblocks = 0;
 
   printf(1, "fsfull test\n");
 
