@@ -7,7 +7,6 @@
 #include "mmu.h"
 #include "proc.h"
 
-
 int sys_fork(void) { return fork(); }
 
 int sys_exit(void) {
@@ -42,27 +41,31 @@ int sys_kill(void) {
 int sys_getpid(void) { return myproc()->pid; }
 
 int sys_sbrk(void) {
-  int addr;
+  uint addr;
   int n;
 
   if (argint(0, &n) < 0)
     return -1;
   addr = myproc()->sz;
 
-#ifdef LAZY_ALLOC
+  // #ifdef LAZY_ALLOC
   // if n > 0: caso lazy
   // myproc()->sz +=n;
   if (n > 0) {
+    if (addr + (uint)n >= KERNBASE || addr + (uint)n < addr)
+      return -1;
     myproc()->sz += n;
-  } else {
+  } else if (n < 0) {
+    if ((uint)(-n) > (uint)addr)
+      return -1;
     if (growproc(n) < 0)
       return -1;
   }
   // if n < 0: caso normal, growproc()
-#else
-  if (growproc(n) < 0)
-    return -1;
-#endif
+  // #else
+  //   if (growproc(n) < 0)
+  //     return -1;
+  // #endif
   return addr;
 }
 
