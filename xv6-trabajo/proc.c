@@ -8,9 +8,15 @@
 #include "spinlock.h"
 
 // Cambios en Wait y exit necasarios
+struct prioqueue {
+  struct proc *first;
+  struct proc *last;
+};
+
 struct {
   struct spinlock lock;
   struct proc proc[NPROC];
+  struct prioqueue queues[MAXPRIO];
 } ptable;
 
 static struct proc *initproc;
@@ -21,7 +27,60 @@ extern void trapret(void);
 
 static void wakeup1(void *chan);
 
-void pinit(void) { initlock(&ptable.lock, "ptable"); }
+void pinit(void) {
+  initlock(&ptable.lock, "ptable");
+  for (int i = 0; i < MAXPRIO; i++) {
+    ptable.queues[i].first = NULL;
+    ptable.queues[i].last = NULL;
+  }
+}
+
+static void enqueue(struct proc *p) {
+  struct prioqueue *q = &ptable.queues[p->prio];
+
+  p->next = NULL;
+  if (q->first == NULL) {
+    q->first = p;
+    q->last = p;
+  } else {
+    q->last->next = p;
+    q->last = p;
+  }
+}
+
+static struct proc *dequeue(uint prio) {
+  struct prioqueue *q = &ptable.queues[prio];
+  struct proc *p = q->first;
+
+  if (p == NULL)
+    return NULL;
+  q->first = p->next;
+  if (q->first == NULL)
+    q->last = NULL;
+  p->next = NULL;
+  return p;
+}
+
+static void remove_from_queue(struct proc *p) {
+  struct prioqueue *q = &ptable.queues[p->prio];
+  struct proc *prev = NULL;
+  struct proc *cur = q->first;
+
+  while (cur != NULL) {
+    if (cur == p) {
+      if (prev == NULL)
+        q->first = cur->next;
+      else
+        prev->next = cur->next;
+      if (q->last == cur)
+        q->last = prev;
+      p->next = NULL;
+      return;
+    }
+    prev = cur;
+    cur = cur->next;
+  }
+}
 
 // Must be called with interrupts disabled
 int cpuid() { return mycpu() - cpus; }
@@ -75,6 +134,8 @@ static struct proc *allocproc(void) {
   return 0;
 
 found:
+  p->prio = NORM_PRIO;
+  p->next = NULL;
   p->state = EMBRYO;
   p->pid = nextpid++;
 
@@ -136,6 +197,7 @@ void userinit(void) {
   acquire(&ptable.lock);
 
   p->state = RUNNABLE;
+  enqueue(p);
 
   release(&ptable.lock);
 }
@@ -181,6 +243,7 @@ int fork(void) {
   }
   np->sz = curproc->sz;
   np->parent = curproc;
+  np->prio = curproc->prio;
   *np->tf = *curproc->tf;
 
   // Clear %eax so that fork returns 0 in the child.
@@ -198,6 +261,7 @@ int fork(void) {
   acquire(&ptable.lock);
 
   np->state = RUNNABLE;
+  enqueue(np);
 
   release(&ptable.lock);
 
@@ -317,8 +381,9 @@ void scheduler(void) {
 
     // Loop over process table looking for process to run.
     acquire(&ptable.lock);
-    for (p = ptable.proc; p < &ptable.proc[NPROC]; p++) {
-      if (p->state != RUNNABLE)
+    for (uint prio = HIGHEST_PRIO; prio < MAXPRIO; prio++) {
+      p = dequeue(prio);
+      if (p == NULL)
         continue;
 
       // Switch to chosen process.  It is the process's job
@@ -334,6 +399,7 @@ void scheduler(void) {
       // Process is done running for now.
       // It should have changed its p->state before coming back.
       c->proc = 0;
+      break;
     }
     release(&ptable.lock);
   }
@@ -367,6 +433,7 @@ void sched(void) {
 void yield(void) {
   acquire(&ptable.lock); // DOC: yieldlock
   myproc()->state = RUNNABLE;
+  enqueue(myproc());
   sched();
   release(&ptable.lock);
 }
@@ -434,8 +501,10 @@ static void wakeup1(void *chan) {
   struct proc *p;
 
   for (p = ptable.proc; p < &ptable.proc[NPROC]; p++)
-    if (p->state == SLEEPING && p->chan == chan)
+    if (p->state == SLEEPING && p->chan == chan) {
       p->state = RUNNABLE;
+      enqueue(p);
+    }
 }
 
 // Wake up all processes sleeping on chan.
@@ -456,8 +525,10 @@ int kill(int pid) {
     if (p->pid == pid) {
       p->killed = 1;
       // Wake process from sleep if necessary.
-      if (p->state == SLEEPING)
+      if (p->state == SLEEPING) {
         p->state = RUNNABLE;
+        enqueue(p);
+      }
       release(&ptable.lock);
       return 0;
     }
@@ -494,4 +565,46 @@ void procdump(void) {
     }
     cprintf("\n");
   }
+}
+
+int getprio(int pid) {
+  struct proc *p;
+  int prio;
+
+  acquire(&ptable.lock);
+  for (p = ptable.proc; p < &ptable.proc[NPROC]; p++) {
+    if (p->state != UNUSED && p->pid == pid) {
+      prio = p->prio;
+      release(&ptable.lock);
+      return prio;
+    }
+  }
+  release(&ptable.lock);
+  return -1;
+}
+
+int setprio(int pid, uint proc_prio) {
+  struct proc *p;
+
+  if (proc_prio >= MAXPRIO)
+    return -1;
+
+  acquire(&ptable.lock);
+  for (p = ptable.proc; p < &ptable.proc[NPROC]; p++) {
+    if (p->state != UNUSED && p->pid == pid) {
+      if (p->prio != proc_prio) {
+        if (p->state == RUNNABLE) {
+          remove_from_queue(p);
+          p->prio = proc_prio;
+          enqueue(p);
+        } else {
+          p->prio = proc_prio;
+        }
+      }
+      release(&ptable.lock);
+      return 0;
+    }
+  }
+  release(&ptable.lock);
+  return -1;
 }

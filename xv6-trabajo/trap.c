@@ -1,3 +1,7 @@
+/*
+Guillermo Aix García, 58479010S
+Alejandro Bernabéu Moreno, 49446484A
+*/
 #include "types.h"
 #include "defs.h"
 #include "param.h"

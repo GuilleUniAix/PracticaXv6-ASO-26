@@ -107,3 +107,19 @@ int sys_date(void) {
   cmostime(r);
   return 0;
 }
+
+int sys_getprio(void) {
+  int pid;
+
+  if (argint(0, &pid) < 0)
+    return -1;
+  return getprio(pid);
+}
+
+int sys_setprio(void) {
+  int pid, prio;
+
+  if (argint(0, &pid) < 0 || argint(1, &prio) < 0)
+    return -1;
+  return setprio(pid, (uint)prio);
+}
