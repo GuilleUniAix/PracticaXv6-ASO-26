@@ -1,0 +1,34 @@
+Título
+Práctica XV6 (convocatoria I) Esta tarea incluye adjuntos
+Entregar
+13 dic 2026 23:55
+Número de reenvíos permitidos
+Sin límite
+Aceptar reenvíos hasta
+13 dic 2026 23:55
+Estado
+No ha empezado
+Escala de calificaciones
+Puntos (máx 10,00)
+Modificado por el/la docente
+30 nov 2026 20:24
+Instrucciones
+Hola a tod@s:
+
+En los ficheros adjuntos detallamos el enunciado de la práctica de xv6, que reúne en una sola entrega cinco ejercicios sobre el núcleo de xv6 para x86: dup2(), exit()/wait() con estado de salida, el tamaño de la pila de usuario, la reserva de páginas bajo demanda y la planificación por prioridades. Hemos numerado los ficheros para ofreceros un orden adecuado de lectura y obtener rápidamente el contexto de la práctica: primero el enunciado (1_Tarea_xv6.pdf) y después los requisitos de la entrega (2_Entrega.pdf).
+
+Los ejercicios se acumulan sobre un mismo xv6: se entrega un único árbol con los cinco hechos, y conviene resolverlos en el orden del enunciado, porque cada uno se apoya en los anteriores. Para cada ejercicio se adjunta uno o varios programas de prueba (dup2test.c, exitwait.c, tsbrk1.c a tsbrk5.c y tprio.c), que deben incluirse en user/ y en UPROGS de xv6, y el enunciado indica la salida que se espera de cada uno. Dejamos que seáis vosotros los que averigüéis qué comprueba cada programa. Además, con los cinco ejercicios hechos, usertests debe seguir terminando con ALL TESTS PASSED. Para aprobar es condición necesaria que xv6 compile, arranque y que los programas de prueba produzcan el resultado esperado; en la corrección se harán pruebas adicionales a las del enunciado. Leed con atención el apartado “Requisitos para la corrección”: hay incumplimientos que suponen el suspenso directo.
+
+La entrega es un entrega.zip con el fichero autores.txt y el directorio xv6/ sin compilar (make clean). Antes de subirla, comprobadla con asosysval.py entrega.zip: si no es válida, la calificación será de No Presentado. Incluid la información de autores.txt también en un comentario al principio de trap.c. Recordad que para formar equipo con otro alumno de un profesor distinto, debéis haberlo justificado y obtenido validación previamente. Lo mismo para hacer la práctica de forma individual.
+
+La práctica se desarrolla en el mismo entorno Linux de las sesiones de xv6 (gcc, make, gdb y qemu-system-i386); solo se da soporte a este entorno. Recordad dar permisos de ejecución a asosysval.py si se hubieran perdido durante la descarga.
+
+Por último recomendamos que, tras subir vuestra práctica resuelta, descarguéis la misma del AV, la compiléis y la probéis. Sólo así os aseguráis que se ha subido correctamente y funciona. Los profesores sólo podemos evaluar lo que recibamos.
+
+EDIT: nueva versión de asosysval (1.1). Usad esta versión para validar la entrega. Añade dos profesores adicionales que faltaban.
+
+Recursos adicionales para la tarea
+Adjuntar archivo asosysval_1.1.py ( 16 KB; 30 nov 2026 20:22 )
+Adjuntar archivo asosysval.py ( 16 KB; 19 nov 2026 11:52 )
+Adjuntar archivo 1_Tarea_xv6.pdf ( 418 KB; 19 nov 2026 11:51 )
+Adjuntar archivo 2_Entrega.pdf ( 98 KB; 19 nov 2026 11:51 )
